@@ -70,6 +70,8 @@ If you move or update the X-Plane folder, run `Install.cmd` again from the new l
 Open **Plugins → XPTemporal → Settings…**. You can also bind the `xptemporal/settings` command to a
 key, and `xptemporal/toggle` switches anti-aliasing on and off.
 
+<img src="docs/images/settings.png" alt="XPTemporal settings window" width="400">
+
 | Setting | What it does |
 |---|---|
 | Anti-aliasing | On or off. Off gives you X-Plane's normal image. |
