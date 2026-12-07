@@ -21,6 +21,6 @@ UNINSTALL
 LOGS
   logs\log.txt, logs\layer_log.txt, logs\ngx_log.txt and XPTemporal.log in this folder.
 
-This project was vibe-coded (written with an AI coding assistant). Use at your own risk.
+This project was vibe-coded using Claude.
 MIT license (LICENSE.txt). NVIDIA DLSS is under NVIDIA's own license (dlss\NVIDIA_DLSS_LICENSE.txt).
 Uses NVIDIA DLSS. NVIDIA, RTX and DLSS are trademarks of NVIDIA Corporation.

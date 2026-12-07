@@ -16,11 +16,6 @@ the settings screens stay sharp and don't smear.
 *Zoomed crop, LOWS runway 15, Piper PA-18. From top to bottom: no AA, X-Plane FXAA, X-Plane MSAA 2x,
 XPTemporal TAA, DLAA.*
 
-> **A note on how this was made.** I'm not a programmer. This project was vibe-coded: I described
-> what I wanted, tested it in the sim, and an AI coding assistant (Claude) wrote the code. It works
-> well on my machine, and I've tried to be honest below about what is and isn't tested. Read the
-> code before trusting it with anything important, and expect rough edges.
-
 ## What you get
 
 - **DLAA**: DLSS at full resolution, as pure anti-aliasing.
@@ -248,3 +243,5 @@ Third-party parts keep their own licenses, see [THIRD_PARTY_NOTICES.md](THIRD_PA
 - **X-Plane SDK** by Laminar Research (Sandy Barbour and Ben Supnik).
 
 XPTemporal is not affiliated with Laminar Research or NVIDIA.
+
+This project was vibe-coded using Claude.
