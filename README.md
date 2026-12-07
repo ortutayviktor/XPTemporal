@@ -56,7 +56,13 @@ X-Plane renders. Windows only loads such a layer if it is registered in the regi
 launch only sees layers registered for the whole machine (HKLM). `Install.cmd` writes two registry
 values, one for Vulkan and one for OpenXR (VR). It changes nothing else on your system.
 
-If you move or update the X-Plane folder, run `Install.cmd` again from the new location.
+Keep the folder name `XPTemporal`. The layer looks for its files there. If you move the X-Plane
+folder, run `Install.cmd` again from the new location.
+
+**Updating:** close X-Plane and copy the new `XPTemporal` folder over the old one. Your settings
+in `XPTemporal.ini` are kept, because the zip doesn't contain that file. Windows may refuse to
+replace `layer\XPTLayer.dll` while another program still has it loaded. The Meta Quest Link app
+(OculusDash) and Vulkan games do that, so close them first. Renaming the old DLL also works.
 
 ### X-Plane settings
 
@@ -142,13 +148,16 @@ smear a little. It still looks clearly calmer than without DLSS to me.
   turned off, resolution changes apply on the next X-Plane start instead.
 - **XPTemporal edits X-Plane's settings file.** In DLSS mode it sets `renopt_FSR_04` in
   `Output\preferences\X-Plane.prf` (desktop Rendering Resolution) so that X-Plane starts at full
-  resolution. It restores your old value when you switch back to TAA. A VR resolution picked in its
-  window is written to `vr_renopt_FSR_04` once, at the next start.
+  resolution. It restores your old value when you switch back to TAA. If DLSS can't run on your
+  PC (no RTX card, or DLSS failed to start once), it leaves this setting alone. A VR resolution
+  picked in its window is written to `vr_renopt_FSR_04` once, at the next start.
 - **Not an XPTemporal bug, but you'll probably hit it:** if SteamVR is your OpenXR runtime and no
   headset is connected, X-Plane 12 can crash at the main menu inside SteamVR's `vrclient_x64.dll`.
-  This also happens with XPTemporal's OpenXR layer turned off. Either connect the headset first, or
-  start X-Plane with the environment variable `XR_RUNTIME_JSON` pointing to a file that doesn't
-  exist, which hides VR for that run:
+  This also happens with XPTemporal's OpenXR layer turned off. The easy fix is to connect the
+  headset (Quest Link active) before starting X-Plane. To fly on the desktop without the headset,
+  start `X-Plane.exe` directly with the environment variable `XR_RUNTIME_JSON` pointing to a file
+  that doesn't exist. That hides VR for that run. For the Steam version, a direct start also
+  needs a file `steam_appid.txt` containing `2014780` next to `X-Plane.exe`. Then:
 
   ```bat
   cmd /c "set XR_RUNTIME_JSON=C:\none.json&& start "" "C:\...\X-Plane 12\X-Plane.exe""
@@ -168,7 +177,8 @@ about it, you can:
 ## Uninstall
 
 1. Run `Uninstall.cmd` in the XPTemporal folder. It removes the two registry values.
-2. Delete `X-Plane 12\Resources\plugins\XPTemporal`.
+2. Delete `X-Plane 12\Resources\plugins\XPTemporal`. If `XPTLayer.dll` is "in use", close the
+   Meta Quest Link app and any Vulkan games, or restart Windows, and try again.
 3. Check X-Plane's **Settings → Graphics → Rendering Resolution** (desktop and VR) and set it the
    way you want it.
 

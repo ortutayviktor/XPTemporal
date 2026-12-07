@@ -931,9 +931,10 @@ static void setTestMotion(bool on) {
 // size, which X-Plane tolerates until its next buffer rebuild; raising it live would crash it.
 // X-Plane's art-control datarefs appear only after the plugins are enabled, so retry per frame.
 static bool g_unclampDone = false;
+static bool dlssWanted();
 static void unclampFsr() {
     if (g_unclampDone) return;
-    if (g_set.method != 1 || !GetPrivateProfileIntA("xptemporal", "fsr_unclamp", 1, g_iniPath.c_str())) { g_unclampDone = true; return; }
+    if (!dlssWanted() || !GetPrivateProfileIntA("xptemporal", "fsr_unclamp", 1, g_iniPath.c_str())) { g_unclampDone = true; return; }
     XPLMDataRef cl = XPLMFindDataRef("sim/private/controls/fsr/clamp_size");
     if (!cl) return;
     g_unclampDone = true;
@@ -982,7 +983,32 @@ static int fsrLevelNow() {
     if (XPLMGetDataf(dr_fsrEnable) < 0.5f) return 0;
     return std::clamp(4 - (int)std::lround(XPLMGetDataf(dr_fsrQuality)), 1, 4);
 }
-static bool dlssWanted() { return g_set.taa && g_set.method == 1; }
+// DLSS can't run on this machine (no RTX / no NGX extensions on X-Plane's device, or DLSS failed
+// in an earlier session: ini [render_res] dlss_unavailable=1). Then X-Plane's own Rendering
+// Resolution and its 720p clamp are left completely alone, even with Method = DLSS.
+static bool g_dlssUnavailable = false;
+static void checkDlssAtStart() {
+    int cap = -2;
+    if (HMODULE h = GetModuleHandleA("XPTLayer.dll")) {
+        typedef int (*CapFn)();
+        if (CapFn f = (CapFn)GetProcAddress(h, "XPT_NgxCapable")) cap = f();
+    }
+    const bool before = GetPrivateProfileIntA("render_res", "dlss_unavailable", 0, g_iniPath.c_str()) != 0;
+    g_dlssUnavailable = before || cap == 0 || cap == -2;  // -2: our layer is not loaded at all
+    logf("DLSS at start: layer %s, earlier failure %d -> %s", cap == -2 ? "not loaded" : cap == -1 ? "no device yet" : cap ? "NGX extensions on" : "no NGX extensions",
+         before, g_dlssUnavailable ? "X-Plane's resolution settings left alone" : "may manage the render resolution");
+}
+static void noteDlssState(int state) {  // -1 failed, 1 running
+    const bool flagged = GetPrivateProfileIntA("render_res", "dlss_unavailable", 0, g_iniPath.c_str()) != 0;
+    if (state == -1 && !flagged) {
+        WritePrivateProfileStringA("render_res", "dlss_unavailable", "1", g_iniPath.c_str());
+        logf("DLSS failed to start - from the next start X-Plane's own render resolution is left alone");
+    } else if (state == 1 && flagged) {
+        WritePrivateProfileStringA("render_res", "dlss_unavailable", "0", g_iniPath.c_str());
+        logf("DLSS runs again - render resolution managed from the next start");
+    }
+}
+static bool dlssWanted() { return g_set.taa && g_set.method == 1 && !g_dlssUnavailable; }
 static bool restartMode() { return GetPrivateProfileIntA("render_res", "restart_mode", 0, g_iniPath.c_str()) != 0; }
 // [render_res] owned = we changed X-Plane's preference; original = the level it had before (cached)
 static int g_resOwned = -1, g_resOriginal = 0;
@@ -1138,7 +1164,9 @@ static void renderResTick() {
             logf("render res: X-Plane's Web API still not reachable (%s) - resolution changes keep applying on the next start", webapi::lastError().c_str());
     }
     if (!g_dlaaStateFn) g_dlaaStateFn = (DlaaStateFn2)xptExport("XPT_DlaaState");
-    const bool dlssBroken = g_dlaaStateFn && g_dlaaStateFn() == -1;
+    const int dlssState = g_dlaaStateFn ? g_dlaaStateFn() : 0;
+    const bool dlssBroken = dlssState == -1;
+    if (g_set.taa && g_set.method == 1 && (dlssState == -1 || dlssState == 1)) noteDlssState(dlssState);
     int want;
     if (dlssWanted() && !dlssBroken) want = g_set.resolution;
     else if (g_liveTouched) want = 0;  // DLSS off / unavailable: back to full resolution (safe)
@@ -1374,6 +1402,7 @@ PLUGIN_API int XPluginStart(char* name, char* sig, char* desc) {
     dr_parking_brake = XPLMFindDataRef("sim/cockpit2/controls/parking_brake_ratio");
 
     loadIni();
+    checkDlssAtStart();
     applyResolutionAtStart();  // before X-Plane reads its graphics preferences
     applyVrResolutionAtStart();
 

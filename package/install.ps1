@@ -54,6 +54,12 @@ try {
         Write-Host "  $plug"
     } else {
         $xpRoot = Split-Path (Split-Path (Split-Path $plug -Parent) -Parent) -Parent
+        if ((Split-Path $plug -Leaf) -ne "XPTemporal") {
+            Write-Host "WARNING: this folder must be called XPTemporal (it is '$(Split-Path $plug -Leaf)')."
+            Write-Host "         Rename it to X-Plane 12\Resources\plugins\XPTemporal and run Install.cmd again."
+            Read-Host "Press Enter to close"
+            exit 1
+        }
         if (-not (Test-Path (Join-Path $xpRoot "X-Plane.exe"))) {
             Write-Host "WARNING: this folder does not look like X-Plane 12\Resources\plugins\XPTemporal."
             Write-Host "         Copy the XPTemporal folder into X-Plane 12\Resources\plugins first, then run Install.cmd from there."

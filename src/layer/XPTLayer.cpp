@@ -288,6 +288,18 @@ XPT_EXPORT int XPT_BufferInfo(int* bw, int* bh, int* ww, int* wh, int* small) { 
 XPT_EXPORT int XPT_DlaaState() { return isXPlane() && eng::wanted() ? eng::dlaaState() : -1; }  // -1 unavailable, 0 off, 1 running
 XPT_EXPORT int XPT_DlssInfo(int* iw, int* ih, int* ow, int* oh) { return isXPlane() && eng::wanted() ? eng::dlssInfo(iw, ih, ow, oh) : 0; }
 XPT_EXPORT void XPT_Event(const char*) {}
+// For the plugin's start-up: -1 X-Plane has no Vulkan device yet, 0 its device lacks the
+// extensions DLSS needs (not an NVIDIA RTX setup), 1 they are enabled.
+XPT_EXPORT int XPT_NgxCapable() {
+    if (!isXPlane()) return 0;
+    std::lock_guard<std::mutex> lk(g_mx);
+    if (g_devices.empty()) return -1;
+    for (VkDevice d : g_devices) {
+        auto it = g_devByHandle.find(d);
+        if (it != g_devByHandle.end() && it->second.ngxExts) return 1;
+    }
+    return 0;
+}
 // VR: 0 no VR, 1 VR without our DLSS, 2 our DLSS runs in the headset, -1 failed; per-eye sizes
 XPT_EXPORT int XPT_VrState(int* iw, int* ih, int* ow, int* oh) { return isXPlane() && eng::wanted() ? eng::vrState(iw, ih, ow, oh) : 0; }
 
