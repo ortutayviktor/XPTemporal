@@ -1,0 +1,1 @@
+KhronosGroup/SPIRV-Headers commit 7845730cab6ebbdeb621e7349b7dc1a59c3377be (pinned by reshade v6.8.0), include/spirv/unified1

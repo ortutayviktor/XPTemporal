@@ -1,0 +1,6 @@
+/build/
+/dist/
+# downloaded by fetch-deps.ps1 (not redistributable in source form / not ours)
+/third_party/dlss/
+/third_party/xpsdk/
+/third_party/_download/

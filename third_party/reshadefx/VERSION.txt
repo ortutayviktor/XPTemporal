@@ -1,0 +1,2 @@
+18deaa52de0c425a78b329e9cb3c497281cd00ec
+crosire/reshade tag v6.8.0, compiler sources only (source/effect_*, tools/fxc.cpp). BSD-3, see LICENSE.md.

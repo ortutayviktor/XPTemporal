@@ -1,0 +1,16 @@
+{
+    "file_format_version": "1.2.0",
+    "layer": {
+        "name": "VK_LAYER_XPTEMPORAL_ngx",
+        "type": "GLOBAL",
+        "library_path": ".\\XPTLayer.dll",
+        "api_version": "1.3.0",
+        "implementation_version": "1",
+        "description": "XPTemporal for X-Plane 12: enables the Vulkan extensions NVIDIA DLSS needs (does nothing in other programs)",
+        "functions": {
+            "vkGetInstanceProcAddr": "XPTLayer_GetInstanceProcAddr",
+            "vkGetDeviceProcAddr": "XPTLayer_GetDeviceProcAddr"
+        },
+        "disable_environment": { "DISABLE_XPTEMPORAL_LAYER": "1" }
+    }
+}
